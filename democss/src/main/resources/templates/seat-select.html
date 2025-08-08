@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>選擇座位</title>
+    <style>
+        .seat-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 60px);
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .seat-row {
+      display: flex;
+      margin-bottom: 8px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .seat-label {
+      width: 40px;
+      height: 40px;
+      background-color: #9f9;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-radius: 5px;
+      border: 1px solid #333;
+      font-weight: bold;
+     
+    }
+
+        .seat-label input {
+            display: none;
+        }
+
+        .seat-label.booked {
+            background-color: gray;
+            color: white;
+            cursor: not-allowed;
+        }
+
+        .seat-label input:checked + span {
+            background-color: orange;
+            color: white;
+            font-weight: bold;
+        }
+
+        span.seat-name {
+            padding: 5px 10px;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+
+    <div th:each="seat : ${seats}">
+        
+        <td th:text="${seat.id}"></td>
+   
+        <td th:text="${seat.theater.name}"></td>
+    </div>
+
+    <div th:each="theater : ${theater}">
+        <td th:text="${theater.rows}"></td>
+        <td th:text="${theater.cols}"></td>
+      
+    </div>
+
+<h2>選擇座位</h2>
+
+<div class="seat-row">
+ <div>x</div>
+ <div>z</div>
+ <div>x</div>
+ <div>z</div>
+ <div>x</div>
+ <div>z</div>
+</div>
+<div class="seat-row">
+    <div>x</div>
+    <div>x</div>
+    <div>x</div>
+   </div>
+<div>x</div>
+<div>x</div>
+<div>x</div>
+
+
+<div class="seat-row">
+        <th:block th:each="s : ${seats}">
+            <label  class="seat-label"
+                   th:classappend="${booked.contains(s.id)} ? 'booked' : ''">
+         </label>
+        </th:block>
+    </div>
+
+    <div class="seat-row"> 
+        <div th:each="r : ${#numbers.sequence(1, theater.rows)}">
+                 
+          
+          
+   
+            <div th:each="c : ${#numbers.sequence(1, theater.cols)}">
+                <label  class="seat-label"
+                >
+       </label>
+                
+          
+    
+     
+            </div>
+            </div>
+        
+        </div> 
+
+
+</body>
+</html>

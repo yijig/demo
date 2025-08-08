@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>聊天室登入</title>
+</head>
+<body>
+    <h2>歡迎來到聊天室</h2>
+    <form th:action="@{/chatroom}" method="post">
+          <input type="text" name="account" placeholder="帳號" required>
+  <input type="password" name="password" placeholder="密碼" required>
+  <button type="submit">登入聊天室</button>
+    </form>
+</body>
+</html>

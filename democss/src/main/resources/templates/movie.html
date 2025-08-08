@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <title>電影訂票系統</title>
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+ 
+
+</head>
+<body>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+      .modal-background {
+            display: none; /* 預設不顯示 */
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5); /* 半透明黑色 */
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* 中間白色彈窗 */
+        .modal-content {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            width: 600px;
+            text-align: center;
+        }
+        .seat-grid {
+      display: grid;
+      gap: 8px;
+      margin-top: 20px;
+    }
+    .seat-label {
+      width: 30px;
+      height: 30px;
+      margin: 5px;
+      background-color: #2ee844;
+      border-radius: 5px;
+      display: inline-block;
+      text-align: center;
+      line-height: 30px;
+      cursor: pointer;
+    }
+     
+
+   
+
+
+
+    .seat {
+      width: 30px;
+      height: 30px;
+      margin: 5px;
+      background-color: #ccc;
+      border-radius: 5px;
+      display: inline-block;
+      text-align: center;
+      line-height: 30px;
+      cursor: pointer;
+    }
+    .seat.selected {
+      background-color: #28a745;
+      color: white;
+    }
+    .seat.occupied {
+      background-color: #6c757d;
+      cursor: not-allowed;
+    }
+    .screen {
+      background-color: #444;
+      color: white;
+      height: 30px;
+      text-align: center;
+    
+      width: 300px;
+    }
+  </style>
+</head>
+<body>
+
+  <form method="get" action="/seats">
+  <select id="movie" >
+    <option value="">請選擇電影</option>
+    <th:block th:each="movie : ${movies}">
+      <option th:value="${movie.id}" th:text="${movie.title}"></option>
+    </th:block>
+  </select>  
+  影城：
+  <select id="theater"></select>
+  
+
+  日期：
+  <select id="date"></select>
+
+
+  時間：
+  <select id="time" name="showtimeId"></select>
+
+  <button type="submit">下一步：選擇座位</button>
+</form>
+<!-- <button onclick="openModal()">選擇座位</button>
+<div id="myModal" class="modal-background" >
+  <div class="modal-content">
+<h2>請選擇座位</h2>
+<button onclick="closeModal()">打開彈跳視窗</button>
+</div>
+</div> -->
+
+
+<button onclick="openSeatModal()">選擇座位</button>
+
+<div id="myModal" class="modal-background">
+  <div class="modal-content">
+    <h5>選擇座位</h5>
+    <div id="seatMap" class="seat-grid"></div>
+    <p>選擇的座位：<div id="selected-seat"></div></p>
+    <button onclick="submitBooking()">送出訂票</button>
+    <button class="btn btn-secondary mt-3" onclick="closeSeatModal()">關閉</button>
+  </div>
+</div>
+
+
+
+
+
+    <div class="container mt-5">
+        <h2 class="mb-4">電影訂票</h2>
+    
+        <form>
+          <div class="mb-3">
+            <label for="theater" class="form-label">影城</label>
+            <select class="form-select" id="theaterXXX">
+              <option>台北信義威秀</option>
+              <option>台中大遠百威秀</option>
+              <option>高雄大立威秀</option>
+            </select>
+          </div>
+    
+          <div class="mb-3">
+            <label for="date" class="form-label">日期</label>
+            <input type="date" class="form-control" id="dateXX" value="2025-05-01">
+          </div>
+    
+          <div class="mb-3">
+            <label for="time" class="form-label">場次時間</label>
+            <select class="form-select" id="timeXXX">
+              <option>10:00</option>
+              <option>13:30</option>
+              <option>16:45</option>
+              <option>20:00</option>
+            </select>
+          </div>
+    
+          <div class="mb-3">
+            <label for="tickets" class="form-label">票數</label>
+            <input type="number" class="form-control" id="tickets" value="1" min="1" max="10">
+          </div>
+    
+          <div class="mb-3">
+            <label class="form-label">票價（每張 $300）</label>
+            <p id="price" class="fs-5 text-primary">$300</p>
+          </div>
+    
+          <button type="submit" class="btn btn-primary">確認訂票</button>
+        </form>
+      </div>
+    <!-- 按鈕 -->
+<button onclick="openModal()">打開彈跳視窗</button>
+<div id="myModals" class="modal-background" >
+    <div class="modal-content">
+  <h2>請選擇座位</h2>
+  <div class="screen">銀幕</div>
+
+  <div id="seat-map">
+    <!-- 假設 5 排 x 8 欄 -->
+    <script>
+      const rows = 5;
+      const cols = 8;
+      const occupiedSeats = ['2-3', '4-5']; // 被佔用座位
+
+      for (let i = 1; i <= rows; i++) {
+        for (let j = 1; j <= cols; j++) {
+          const seatId = `${i}-${j}`;
+          const isOccupied = occupiedSeats.includes(seatId);
+          document.write(
+            `<div class=" seat ${isOccupied ? 'occupied' : ''}" data-seat="${seatId}">
+              ${j}
+            </div>`
+          );
+        }
+        document.write('<br/>');
+      }
+    </script>
+  </div>
+
+  <p>選擇的座位：<span id="selected-seats"></span></p>
+</div>
+</div>
+
+<div id="box" class="seats">
+  <span>座位一</span>
+  <span>座位二</span>
+  </div>
+<script>
+     $('#movie').change(function () {
+      console.log("有進入")
+        const movieId = $(this).val();
+        $('#theater, #date, #time').empty();
+        if (movieId) {
+            $.get("/getTheaters", { movieId }, function (data) {
+                $('#theater').append('<option>請選擇影城</option>');
+                data.forEach(t => $('#theater').append(`<option value="${t.id}">${t.name}</option>`));
+            });
+        }
+    });
+   
+    $('#theater').change(function () {
+        const movieId = $('#movie').val();
+        const theaterId = $(this).val();
+        $('#date, #time').empty();
+        if (movieId && theaterId) {
+            $.get("/getDates", { movieId, theaterId }, function (data) {
+                $('#date').append('<option>請選擇日期</option>');
+                data.forEach( d =>{const x=d.showdate.split("T")[0]; $('#date').append(`<option value="${x}">${x}</option>`)});
+            });
+        }
+    });
+
+    $('#date').change(function () {
+        const movieId = $('#movie').val();
+        const theaterId = $('#theater').val();
+        const date = $(this).val();
+        
+        $('#time').empty();
+        if (movieId && theaterId && date) {
+            $.get("/getTimes", { movieId, theaterId, date }, function (data) {
+              console.log(data);  
+              $('#time').append('<option>請選擇時間</option>');
+                data.forEach(t => $('#time').append(`<option value="${t.id}">${t.showtime.substring(0,5)}</option>`));
+            });
+        }
+    });
+
+
+
+function openSeatModal() {
+  const showtimeId=$('#time').val();
+  fetch(`/getSeatsByShowtimeId?showtimeId=${showtimeId}`)
+    .then(response => response.json())
+    .then(data => {
+     
+      const rows = data.rows;
+      const cols = data.cols;
+      const booked = data.booked;
+      console.log("booked:",booked)
+      const occupiedSeats = ['2-3', '4-5'];
+      const container = document.getElementById("seatMap");
+      container.innerHTML = "";
+      container.style.gridTemplateColumns = `repeat(${cols}, 40px)`;
+      for (let i = 1; i < rows+1 ; i++) {
+        for (let j = 1; j < cols+1 ; j++) {
+        
+          const seatId = `${i}-${j}`;
+          const isOccupied=  booked.some(s => s.row == i && s.col == j);
+                  
+        const div = document.createElement("div");
+        // div.className = "seat";`
+        div.className = `seat ${isOccupied  ? "occupied" : ""}`;
+        div.innerText = i + 1;
+        div.dataset.seat = `${i}-${j}`;
+        container.appendChild(div);
+      }}
+      document.getElementById("myModal").style.display = "flex";
+    });
+}
+
+const seatContainer = document.getElementById('seatMap');
+  const selectedDisplay = document.getElementById('selected-seat');
+  let selectedSeats = [];
+
+  seatContainer.addEventListener('click', function (e) {
+    if (e.target.classList.contains('seat') && !e.target.classList.contains('occupied')) {
+      const seatId = e.target.dataset.seat;
+      e.target.classList.toggle('selected');
+
+      if (selectedSeats.includes(seatId)) {
+        const index = selectedSeats.indexOf(seatId);
+        selectedSeats.splice(index, 1);
+      } else {
+        selectedSeats.push(seatId);
+      }
+
+      selectedDisplay.textContent = selectedSeats.join(', ');
+    }
+  });
+
+function submitBooking() {
+    const theaterId = document.getElementById("theater").value;
+    const showtimeId = document.getElementById("time").value;
+    const payload = selectedSeats.map(seat => {
+    const [row, col] = seat.split("-").map(Number);
+    return { row, col };
+});
+    fetch(`/submitBookingSeats?showtimeId=${showtimeId}`, {
+        method: "POST",
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(payload)
+    })
+    .then(response => response.text())
+    .then(data => {
+        alert("訂票成功！");
+        selectedSeats = [];
+        selectedDisplay.textContent = "";
+    });
+}
+
+
+function closeSeatModal() {
+   selectedSeats = [];
+   selectedDisplay.textContent = "";
+  document.getElementById("myModal").style.display = "none";
+}
+
+
+   document.getElementById("box").addEventListener("click",function(e)
+   {
+   console.log(e);
+   console.log(e.target);
+
+   });
+
+    const ticketInput = document.getElementById('tickets');
+    const priceDisplay = document.getElementById('price');
+
+    ticketInput.addEventListener('input', () => {
+      const count = parseInt(ticketInput.value);
+      const price = isNaN(count) ? 0 : count * 300;
+      priceDisplay.textContent = `$${price}`;
+    });
+
+
+    function openModal() {
+        document.getElementById('myModals').style.display = 'flex';
+    }
+    function closeModal() {
+        document.getElementById('myModals').style.display = 'none';
+    }
+
+
+  // const seatContainer = document.getElementById('seat-map');
+  // const selectedDisplay = document.getElementById('selected-seats');
+  // const selectedSeats = [];
+
+  // seatContainer.addEventListener('click', function (e) {
+  //   if (e.target.classList.contains('seat') && !e.target.classList.contains('occupied')) {
+  //     const seatId = e.target.dataset.seat;
+  //     e.target.classList.toggle('selected');
+
+  //     if (selectedSeats.includes(seatId)) {
+  //       const index = selectedSeats.indexOf(seatId);
+  //       selectedSeats.splice(index, 1);
+  //     } else {
+  //       selectedSeats.push(seatId);
+  //     }
+
+  //     selectedDisplay.textContent = selectedSeats.join(', ');
+  //   }
+  // });
+
+
+ 
+</script>
+
+</body>
+</html>

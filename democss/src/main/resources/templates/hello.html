@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>簡單 Modal 範例</title>
+    <style>
+        /* 黑色背景（遮罩） */
+        .modal-background {
+            display: none; /* 預設不顯示 */
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5); /* 半透明黑色 */
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* 中間白色彈窗 */
+        .modal-content {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            width: 600px;
+            text-align: center;
+        }
+
+        #myDiv {
+            display: none; /* 預設一開始不顯示 */
+            border: 1px solid black;
+            padding: 20px;
+            margin-top: 20px;
+        }
+       
+
+
+
+
+.form-group {
+    width: 48%;
+    margin: 1%;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="date"] {
+    width: 100%;
+    padding: 8px;
+    margin-bottom: 10px;
+    box-sizing: border-box;
+}
+
+.gender-group {
+    margin-top: 10px;
+}
+
+.button-group {
+    margin-top: 20px;
+    text-align: center;
+    width: 100%;
+}
+    </style>
+</head>
+<body>
+
+<!-- 按鈕 -->
+<button onclick="openModal()">打開彈跳視窗</button>
+
+<!-- 彈跳視窗 -->
+<br>
+
+<tr th:each="row : ${member}">
+    <td th:text="${row['id']}"></td>
+    <td th:text="${row['account']}"></td>
+    <td th:text="${row['email']}"></td>
+    <td th:text="${row['name']}"></td>
+    <td th:text="${row['birthday']}"></td>
+    <td th:text="${row['password']}"></td>
+    <td th:text="${row['telephone']}"></td>
+    <td th:text="${row['address']}"></td> 
+    <td th:text="${row['gender']}"></td>
+    <br>
+</tr>
+
+
+
+<div id="myModal" class="modal-background">
+    <div class="modal-content">
+      
+      <h2 style="text-align: center;">歡迎加入 XHealth 會員！</h2>
+  
+      <form th:action="@{/add}" method="post">
+  
+        <!-- 使用者帳號 + 電子郵件 同一行 -->
+        <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+          <div style="flex: 1;">
+            <label>使用者帳號（必填）</label><br>
+            <input type="text" name="account" id="account" required style="width: 100%;">
+            <span id="msg" style="color:red"></span>
+          </div>
+          <div style="flex: 1;">
+            <label>電子郵件信箱（必填）</label><br>
+            <input type="email" name="email" required style="width: 100%;">
+          </div>
+        </div>
+  
+        <!-- 姓名 + 生日 同一行 -->
+        <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+          <div style="flex: 1;">
+            <label>姓名</label><br>
+            <input type="text" name="name" style="width: 100%;">
+          </div>
+          <div style="flex: 1;">
+            <label>生日</label><br>
+            <input type="date" name="birthday" style="width: 100%;">
+          </div>
+        </div>
+  
+        <!-- 密碼 單獨一行 -->
+        <div style="margin-bottom: 10px;">
+          <label>密碼（必填）</label><br>
+          <input type="password" id="password" name="password" required style="width: 100%;">
+          <input type="checkbox" onclick="togglePassword()"> 顯示密碼
+           <span id="errorText" style="color:red"></span>
+        </div>
+  
+        <!-- 電話 單獨一行 -->
+        <div style="margin-bottom: 10px;">
+          <label>電話</label><br>
+          <input type="text" name="telephone" style="width: 100%;">
+        </div>
+  
+        <!-- 地址 單獨一行 -->
+        <div style="margin-bottom: 10px;">
+          <label>地址</label><br>
+          <input type="text" name="address" style="width: 100%;">
+        </div>
+  
+        <!-- 性別選項 -->
+        <div style="margin-bottom: 10px;">
+          <label>性別</label><br>
+          <input type="radio" name="gender" value="女"> 女
+          <input type="radio" name="gender" value="男"> 男
+        </div>
+  
+        <!-- 送出按鈕 -->
+        <div style="text-align: center;">
+          <button type="submit">提交</button>
+          <button type="button" onclick="closeModal()">取消</button>
+        </div>
+  
+      </form>
+  
+</div>
+</div>
+
+<p th:if="${message}" th:text="${message}" style="color:green;"></p>
+
+      
+
+
+<!-- JavaScript 控制 -->
+<script>
+    function openModal() {
+        document.getElementById('myModal').style.display = 'flex';
+    }
+    function closeModal() {
+        document.getElementById('myModal').style.display = 'none';
+    }
+    document.getElementById('account').addEventListener('blur', async function () {
+    const account = this.value;
+    const res = await fetch(`/checkAccount?account=${account}`);
+    const result = await res.text(); // 後端回傳文字："exist" 或 "ok"
+
+    const msg = document.getElementById('msg');
+    if (result === 'exist') {
+        msg.textContent = "帳號已被使用";
+    } else {
+        msg.textContent = "";
+    }
+});
+
+function togglePassword() {
+  const pwd = document.getElementById("password");
+  if (pwd.type === "password") {
+    pwd.type = "text";
+  } else {
+    pwd.type = "password";
+  }
+}
+
+document.getElementById("password").addEventListener("input", function () {
+    const pwd = this.value;
+    const errorText = document.getElementById("errorText");
+    const regex = /^(?=.*[A-Za-z]).{8,}$/;
+
+    if (!regex.test(pwd)) {
+        errorText.innerText = "密碼需至少8碼，且包含至少1個英文字母";
+    } else {
+        errorText.innerText = "";
+    }
+});
+
+</script>
+
+</body>
+</html>
+
+

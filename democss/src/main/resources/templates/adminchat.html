@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>即時聊天機器人</title>
+    <style>
+        #chat-box {
+            width: 80%;
+            height: 300px;
+            border: 1px solid gray;
+            overflow-y: scroll;
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+
+.chatarea{
+        width:300px; 
+        height:200px; 
+        border:1px solid gray; 
+        overflow-y: auto;}
+    </style>
+</head>
+<body>
+    <h2>管理員聊天室[[${account}]]</h2>
+  <div id="chats"></div>
+  <select id="targetUser"></select>
+    <input type="text" id="msg" placeholder="格式:帳號:訊息">
+    <button onclick="sendMsg()">送出</button>  
+
+
+   
+
+
+
+    <script  th:inline="javascript">
+
+       
+
+ const account = '[[${account}]]';
+        const socket = new WebSocket("ws://localhost:8090/chat?account=" + account + "&role=admin");
+
+
+        // socket.onmessage = function(event) {
+        //     const box = document.getElementById("admin-box");
+        //     box.value += event.data + "\n";
+        //     box.scrollTop = box.scrollHeight;
+        // };
+
+  socket.onmessage = function(event) {
+    const [accounts, message] = event.data.split("::");
+//    const account =accounts.replaceAll( /"/g , "");
+
+      console.log(accounts);
+        console.log(message);
+    // 聊天框區塊
+    let box = document.getElementById("box-" + accounts);
+    if (!box) {
+      const container = document.getElementById("chats");
+      const chatDiv = document.createElement("div");
+      chatDiv.innerHTML = "<h4>" + accounts + "</h4><div id='box-" + accounts + "' readonly></div>";
+      chatDiv.className="chatarea";
+      container.appendChild(chatDiv);
+      box = document.getElementById("box-" + accounts);
+    }
+
+    // 顯示訊息
+    box.innerHTML += message + "<br>";
+    box.scrollTop = box.scrollHeight;
+
+    // 加入下拉選單（不重複）
+    const select = document.getElementById("targetUser");
+    if (!document.getElementById("opt-" + accounts)) {
+      const option = document.createElement("option");
+      option.value = accounts;
+      option.id = "opt-" + accounts;
+      option.text = accounts;
+      select.appendChild(option);
+    }
+};
+  function sendMsg() {
+    const target = document.getElementById("targetUser").value;
+    const msg = document.getElementById("msg").value;
+    console.log(target);
+  
+    socket.send(target + "::" + msg); // 格式：user123::回覆內容
+    document.getElementById("msg").value = "";
+  }
+        //     function sendMsg() {
+        //     const input = document.getElementById("msg");
+        //     socket.send(account + ":" + input.value);
+        //     input.value = "";
+        // }
+    </script>
+</body>
+</html>

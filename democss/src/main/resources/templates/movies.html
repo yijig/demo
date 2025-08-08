@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>電影清單</title>
+</head>
+<body>
+    <h1>正在上映</h1>
+    <div th:each="movie : ${movies}">
+        <h3 th:text="${movie.title}">電影標題</h3>
+        <p th:text="'片長: ' + ${movie.duration} + ' 分鐘'"></p>
+        <p th:text="${movie.description}">描述</p>
+        <img th:src="${movie.imageUrl}" alt="圖片" style="width:200px">
+        <hr>
+    </div>
+
+    <div th:each="seat : ${seat}">
+        <td th:text="${seat.id}"></td>
+        <td th:text="${seat.rows}"></td>
+        <td th:text="${seat.number}"></td>
+        <td th:text="${seat.theater.name}"></td>
+    </div>
+
+    <div th:each="theater : ${theaters}">
+        <td th:text="${theater.id}"></td>
+        <td th:text="${theater.name}"></td>
+        <td th:text="${theater.location}"></td>
+    </div>
+
+    <div th:each="showtime : ${showtimes}">
+        <td th:text="${showtime.id}"></td>
+        <td th:text="${showtime.movie.title}"></td>
+        <td th:text="${showtime.theater.name}"></td>
+        <td th:text="${showtime.price}"></td>
+        <td th:text="${showtime.showtime}"></td>
+        <td th:text="${showtime.showdate}"></td>
+    </div>
+</body>
+</html>
